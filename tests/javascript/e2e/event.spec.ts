@@ -1,0 +1,23 @@
+/**
+ * SPDX-FileCopyrightText: 2025 Nextcloud GmbH and Nextcloud contributors
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+import { expect } from '@playwright/test'
+import { test } from './support/fixtures.ts'
+
+test('create an event', async ({ page, calendarPage }) => {
+	const eventTitle = Math.random().toString(16).slice(2)
+
+	// Create new event with random title
+	await page.getByRole('button', { name: 'Create new event' }).click()
+	await page.getByRole('textbox', { name: 'Title' }).click()
+	await page.getByRole('textbox', { name: 'Title' }).fill(eventTitle)
+	await page.getByRole('button', { name: 'Save' }).click()
+
+	// Wait for modal to close
+	await expect(page.getByRole('dialog')).not.toBeVisible()
+
+	// Assert that the new event exists
+	await expect(page.getByText(eventTitle)).toBeVisible()
+})
